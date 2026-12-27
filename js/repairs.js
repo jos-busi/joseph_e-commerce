@@ -104,7 +104,7 @@ function updateAddressField() {
 methodSelect.addEventListener("change", updateAddressField);
 returnSelect.addEventListener("change", updateAddressField);
 
-repairForm.addEventListener("submit", (e) => {
+repairForm.addEventListener("submit", async (e) => {
   e.preventDefault();
   const fd = new FormData(repairForm);
   const data = {
@@ -161,9 +161,11 @@ repairForm.addEventListener("submit", (e) => {
     status: "pending",
   };
 
-  const bookings = readJSON(REPAIRS_KEY, []);
-  bookings.push(booking);
-  writeJSON(REPAIRS_KEY, bookings);
+  const result = await saveRepairBooking(booking);
+  if (!result.ok) {
+    repairError.textContent = result.error;
+    return;
+  }
 
   showConfirmation(booking);
 });

@@ -43,12 +43,23 @@ function saveCart(cart) {
   updateCartBadge();
 }
 
+// Stock limit for a product, or null when the catalogue doesn't track stock.
+function stockLimit(product) {
+  return product && typeof product.stock === "number" ? product.stock : null;
+}
+
+// Returns false (and leaves the cart alone) when the quantity would exceed stock.
 function addToCart(productId, size = "", qty = 1) {
   const cart = getCart();
+  const product = findProduct(productId);
+  const limit = stockLimit(product);
   const line = cart.find((i) => i.id === productId && i.size === size);
-  if (line) line.qty += qty;
+  const newQty = (line ? line.qty : 0) + qty;
+  if (limit !== null && newQty > limit) return false;
+  if (line) line.qty = newQty;
   else cart.push({ id: productId, size, qty });
   saveCart(cart);
+  return true;
 }
 
 // Cart lines joined with product data. `index` refers to the raw cart array.

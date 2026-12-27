@@ -64,7 +64,7 @@
 
           <h2 style="font-size:1.2rem;margin-top:20px">Payment</h2>
           <div class="field radio-group" role="radiogroup">
-            <label><input type="radio" name="payment" value="cash" checked> Cash on delivery / pickup</label>
+            <label><input type="radio" name="payment" value="mpesa" checked> M-Pesa</label>
             <label><input type="radio" name="payment" value="transfer"> Bank transfer</label>
           </div>
 
@@ -90,13 +90,26 @@
     <!-- Step 2: confirmation -->
     <section id="confirmation" class="hidden">
       <div class="panel" style="max-width:640px;margin:0 auto;text-align:center">
-        <div style="font-size:3rem">✅</div>
+        <div class="success-mark" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="72" height="72" fill="none" stroke="#2EAD5C" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+            <path class="success-check" d="M14 33 L26 45 L50 19" />
+          </svg>
+        </div>
+        <p class="success-text">Success</p>
         <h1>Thank you, <span id="conf-name"></span>!</h1>
         <p>Your order <strong id="conf-id"></strong> has been received.</p>
         <p class="muted" id="conf-next"></p>
+        <div id="mpesa-details" class="bank-box hidden" style="text-align:left">
+          <strong>Pay with M-Pesa</strong><br>
+          Number / paybill: <span data-store="mpesaNumber"></span><br>
+          Account name: <span data-store="mpesaName"></span><br>
+          Please use your order number <strong id="conf-ref-mpesa"></strong> as the reference.
+        </div>
         <div id="bank-details" class="bank-box hidden" style="text-align:left">
           <strong>Bank transfer details</strong><br>
-          Account name: <span data-store="name"></span><br>
+          Bank: <span data-store="bankName"></span><br>
+          Account number: <span data-store="bankAccount"></span><br>
+          Account name: <span data-store="bankAccountName"></span><br>
           Please use your order number <strong id="conf-ref"></strong> as the payment reference.
         </div>
         <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px">
@@ -127,6 +140,9 @@
 
   <script src="js/products.js"></script>
   <script src="js/store.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
   <script src="js/checkout.js"></script>
 </body>
 </html>

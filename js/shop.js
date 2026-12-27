@@ -23,7 +23,8 @@ function visibleProducts() {
     const matchesQuery =
       !query ||
       p.name.toLowerCase().includes(query) ||
-      p.desc.toLowerCase().includes(query) ||
+      (p.desc || "").toLowerCase().includes(query) ||
+      (p.brand || "").toLowerCase().includes(query) ||
       categoryName.toLowerCase().includes(query);
     return inCategory && matchesQuery;
   });
@@ -36,8 +37,17 @@ function visibleProducts() {
   return list;
 }
 
+// Photo if one has been uploaded, otherwise the category icon.
+function productMedia(p) {
+  if (p.images && p.images.length) {
+    return `<img src="${esc(p.images[0])}" alt="${esc(p.name)}" loading="lazy">`;
+  }
+  return `<span aria-hidden="true">${p.icon}</span>`;
+}
+
 function productCard(p) {
   const categoryName = CATEGORIES.find((c) => c.id === p.category)?.name || "";
+  const inStock = p.stock !== 0; // undefined (built-in catalogue) counts as in stock
   const sizeControl = p.sizes.length
     ? `<div class="size-row">
          <label for="size-${p.id}" style="margin:0">Size</label>
@@ -46,20 +56,23 @@ function productCard(p) {
          </select>
        </div>`
     : "";
+  const details = [p.brand, p.colour, p.material].filter(Boolean).map(esc).join(" · ");
 
   return `
     <article class="card">
       <div class="card-img" style="background:${p.color}">
-        <span aria-hidden="true">${p.icon}</span>
+        ${productMedia(p)}
         ${p.badge ? `<span class="tag">${esc(p.badge)}</span>` : ""}
+        ${inStock ? "" : `<span class="tag out">Out of stock</span>`}
       </div>
       <div class="card-body">
         <p class="cat">${esc(categoryName)}</p>
         <h3>${esc(p.name)}</h3>
+        ${details ? `<p class="details">${details}</p>` : ""}
         <p class="desc">${esc(p.desc)}</p>
         <div class="price">${money(p.price)}</div>
         ${sizeControl}
-        <button class="btn add-btn" data-add="${p.id}">Add to cart</button>
+        <button class="btn add-btn" data-add="${p.id}" ${inStock ? "" : "disabled"}>${inStock ? "Add to cart" : "Sold out"}</button>
       </div>
     </article>`;
 }
@@ -82,17 +95,22 @@ chipsEl.addEventListener("click", (e) => {
 
 gridEl.addEventListener("click", (e) => {
   const btn = e.target.closest("[data-add]");
-  if (!btn) return;
+  if (!btn || btn.disabled) return;
   const id = btn.dataset.add;
   const product = findProduct(id);
   const sizeSelect = gridEl.querySelector(`[data-size-for="${id}"]`);
   const size = sizeSelect ? sizeSelect.value : "";
-  addToCart(id, size, 1);
+  if (!addToCart(id, size, 1)) {
+    showToast(`Only ${product.stock} left in stock`);
+    return;
+  }
   showToast(`Added ${product.name}${size ? " (" + size + ")" : ""} to cart`);
 });
 
 searchEl.addEventListener("input", renderProducts);
 sortEl.addEventListener("change", renderProducts);
 
-renderChips();
-renderProducts();
+loadCatalog().then(() => {
+  renderChips();
+  renderProducts();
+});

@@ -13,6 +13,12 @@ const STORE = {
   // Leave empty to hide the WhatsApp buttons.
   whatsapp: "",
   deliveryFee: 5,          // charged for delivery orders; pickup is free
+  // Payment details shown after an order is placed. Fill these in.
+  mpesaNumber: "",         // M-Pesa number or paybill/till, e.g. "123456"
+  mpesaName: "",          // name registered on the M-Pesa account
+  bankName: "",            // bank name
+  bankAccount: "",         // account number
+  bankAccountName: "",     // account holder name
 };
 
 const CATEGORIES = [
@@ -28,7 +34,7 @@ const APPAREL_SIZES = ["S", "M", "L", "XL", "XXL"];
 const TROUSER_SIZES = ["28", "30", "32", "34", "36"];
 const SHOE_SIZES    = ["38", "39", "40", "41", "42", "43", "44", "45"];
 
-const PRODUCTS = [
+let PRODUCTS = [
   // Sportswear
   { id: "sw-1", name: "Training Dri-Fit Top", category: "sportswear", price: 25, sizes: APPAREL_SIZES, icon: "🏃", color: "#e8f7fd", badge: "Bestseller", desc: "Lightweight, moisture-wicking top for training and gym sessions." },
   { id: "sw-2", name: "Running Shorts", category: "sportswear", price: 18, sizes: APPAREL_SIZES, icon: "🩳", color: "#e8f7fd", desc: "Breathable shorts with an inner brief and zip pocket." },

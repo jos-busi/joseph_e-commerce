@@ -51,7 +51,7 @@ function buildOrderText(order) {
     `Phone: ${order.customer.phone}`,
     order.customer.email ? `Email: ${order.customer.email}` : null,
     `Method: ${order.delivery === "delivery" ? "Delivery to " + order.customer.address : "Pick up at shop"}`,
-    `Payment: ${order.payment === "transfer" ? "Bank transfer" : "Cash on delivery/pickup"}`,
+    `Payment: ${order.payment === "transfer" ? "Bank transfer" : "M-Pesa"}`,
     order.customer.notes ? `Notes: ${order.customer.notes}` : null,
     "",
     lines,
@@ -74,7 +74,13 @@ function showConfirmation(order) {
     ? "We'll contact you to confirm delivery. Total due: " + money(order.total) + "."
     : "We'll let you know when your order is ready for pickup. Total due: " + money(order.total) + ".";
 
-  if (order.payment === "transfer") document.getElementById("bank-details").classList.remove("hidden");
+  if (order.payment === "transfer") {
+    document.getElementById("bank-details").classList.remove("hidden");
+    document.getElementById("conf-ref").textContent = order.id;
+  } else {
+    document.getElementById("mpesa-details").classList.remove("hidden");
+    document.getElementById("conf-ref-mpesa").textContent = order.id;
+  }
 
   const message = buildOrderText(order);
   const wa = whatsappLink(message);
@@ -94,7 +100,7 @@ form.addEventListener("change", (e) => {
   if (e.target.name === "payment") renderSummary();
 });
 
-form.addEventListener("submit", (e) => {
+form.addEventListener("submit", async (e) => {
   e.preventDefault();
   const fd = new FormData(form);
   const data = {
@@ -147,18 +153,22 @@ form.addEventListener("submit", (e) => {
     status: "pending",
   };
 
-  const orders = readJSON(ORDERS_KEY, []);
-  orders.push(order);
-  writeJSON(ORDERS_KEY, orders);
+  const result = await saveOrder(order);
+  if (!result.ok) {
+    errorEl.textContent = result.error;
+    return;
+  }
 
   saveCart([]);
   showConfirmation(order);
 });
 
-// Initial render
+// Initial render, once the catalogue has loaded
+loadCatalog().then(() => {
 if (cartDetailed().length === 0) {
   document.getElementById("checkout-empty").classList.remove("hidden");
   document.getElementById("checkout-layout").classList.add("hidden");
 } else {
   toggleAddress();
 }
+});
