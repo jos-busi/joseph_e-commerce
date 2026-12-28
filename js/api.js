@@ -57,36 +57,60 @@ async function loadCatalog() {
   updateCartBadge();
 }
 
-// Returns { ok: true } or { ok: false, error: <message for the customer> }.
+// Pickup stations that are open for orders (from the database, or the built-in list).
+async function loadPickupStations() {
+  if (!backendEnabled()) return PICKUP_STATIONS_FALLBACK;
+  const { data, error } = await db()
+    .from("pickup_stations")
+    .select("*")
+    .eq("active", true)
+    .order("id");
+  if (error) {
+    console.error(error);
+    return [];
+  }
+  return data.map((s) => ({
+    id: s.id,
+    name: s.name,
+    areas: s.areas,
+    readyHours: s.ready_hours,
+    active: s.active,
+    homeDeliveryFee: s.home_delivery_fee == null ? null : Number(s.home_delivery_fee),
+  }));
+}
+
+// Returns { ok: true, readyBy } or { ok: false, error: <message for the customer> }.
 async function saveOrder(order) {
   if (!backendEnabled()) {
     const orders = readJSON(ORDERS_KEY, []);
     orders.push(order);
     writeJSON(ORDERS_KEY, orders);
-    return { ok: true };
+    return { ok: true, readyBy: null };
   }
-  // place_order (supabase/schema.sql) checks stock, reduces it and saves the order in one step.
-  const { error } = await db().rpc("place_order", {
+  // place_order (supabase/schema.sql) checks stock, reduces it, sets fees and ready time, and saves the order.
+  const { data, error } = await db().rpc("place_order", {
     order_data: {
       id: order.id,
       customer: order.customer,
       delivery: order.delivery,
       payment: order.payment,
+      station_id: order.stationId || null,
+      area: order.area || null,
       items: order.items.map((i) => ({ id: i.id, name: i.name, size: i.size, qty: i.qty })),
       delivery_fee: order.deliveryFee,
     },
   });
   if (error) {
     console.error(error);
-    const stockProblem = (error.message || "").startsWith("Sorry");
+    const shopMessage = (error.message || "").startsWith("Sorry") || (error.message || "").startsWith("Please");
     return {
       ok: false,
-      error: stockProblem
+      error: shopMessage
         ? error.message
         : "We couldn't send your order. Please try again, or contact us on WhatsApp.",
     };
   }
-  return { ok: true };
+  return { ok: true, readyBy: data.ready_by };
 }
 
 async function saveRepairBooking(booking) {

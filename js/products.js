@@ -5,7 +5,7 @@
 const STORE = {
   name: "MM Happy Shop",            // short name used in the header and footer
   fullName: "Magret Mercy Happy Shop", // full registered name (for reference)
-  currency: "$",
+  currency: "KSh ",
   phone: "+000 000 0000",
   email: "hello@example.com",
   address: "123 Your Street, Your City",
@@ -20,6 +20,28 @@ const STORE = {
   bankAccount: "",         // account number
   bankAccountName: "",     // account holder name
 };
+
+// Pickup stations used when the site runs without the database. Keep in line with
+// supabase/pickup-stations.sql, which holds the live versions.
+const PICKUP_STATIONS_FALLBACK = [
+  {
+    id: "kalobeyei", name: "Kalobeyei station", readyHours: 5, active: true, homeDeliveryFee: 20,
+    areas: [
+      { name: "Kalobeyei Village 1", fee: 0 },
+      { name: "Kalobeyei Village 2", fee: 0 },
+      { name: "Kalobeyei Village 3", fee: 0 },
+    ],
+  },
+  {
+    id: "kakuma", name: "Kakuma station", readyHours: 12, active: true, homeDeliveryFee: null,
+    areas: [
+      { name: "Kakuma 1", fee: 150 },
+      { name: "Kakuma 2", fee: 100 },
+      { name: "Kakuma 3", fee: 100 },
+      { name: "Kakuma 4", fee: 100 },
+    ],
+  },
+];
 
 const CATEGORIES = [
   { id: "sportswear", name: "Sportswear", icon: "🏃" },

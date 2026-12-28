@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>Pickup station | MM Happy Shop</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container nav">
+      <a href="index.html" class="logo">MM Happy Shop <span class="small muted">Pickup station</span></a>
+      <nav>
+        <button class="btn small outline hidden" id="logout-btn" type="button">Log out</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container page">
+
+    <!-- Sign in -->
+    <section id="login-view" class="panel narrow">
+      <h1 style="font-size:1.5rem">Station sign in</h1>
+      <form id="login-form" novalidate>
+        <div class="field">
+          <label for="login-email">Email</label>
+          <input id="login-email" name="email" type="email" required autocomplete="username">
+        </div>
+        <div class="field">
+          <label for="login-password">Password</label>
+          <input id="login-password" name="password" type="password" required autocomplete="current-password">
+        </div>
+        <p class="form-error" id="login-error" role="alert"></p>
+        <button class="btn full" type="submit">Sign in</button>
+      </form>
+    </section>
+
+    <!-- Station orders -->
+    <section id="dash-view" class="hidden">
+      <div class="section-head">
+        <h1 style="font-size:1.5rem;margin:0" id="station-title">Orders</h1>
+        <input id="search" type="search" placeholder="Search by order ID or name" style="max-width:280px">
+      </div>
+      <p class="muted small">Mark an order ready when it's at the station. The buyer gets a text. When the buyer collects it and pays, mark it collected.</p>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr><th>Order</th><th>Buyer</th><th>Items</th><th>Payment</th><th>Ready by</th><th>Status</th><th></th></tr>
+          </thead>
+          <tbody id="order-rows"></tbody>
+        </table>
+      </div>
+      <p class="form-error" id="action-error" role="alert"></p>
+    </section>
+
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/products.js"></script>
+  <script src="js/store.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/partner.js"></script>
+</body>
+</html>

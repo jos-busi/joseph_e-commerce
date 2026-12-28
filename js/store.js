@@ -14,6 +14,22 @@ function money(amount) {
   return STORE.currency + Number(amount).toFixed(2);
 }
 
+const PAYMENT_LABELS = {
+  mpesa: "M-Pesa (paid now)",
+  transfer: "Bank transfer (paid now)",
+  collect: "M-Pesa when collecting",
+};
+
+// Kenya time (UTC+3, no daylight saving), e.g. "Mon 28 Dec, 14:30".
+function formatKenyaTime(iso) {
+  const d = new Date(new Date(iso).getTime() + 3 * 60 * 60 * 1000);
+  const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const hh = String(d.getUTCHours()).padStart(2, "0");
+  const mm = String(d.getUTCMinutes()).padStart(2, "0");
+  return `${days[d.getUTCDay()]} ${d.getUTCDate()} ${months[d.getUTCMonth()]}, ${hh}:${mm}`;
+}
+
 function readJSON(key, fallback) {
   try {
     const value = JSON.parse(localStorage.getItem(key));

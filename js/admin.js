@@ -228,7 +228,58 @@ $("product-form").addEventListener("submit", async (e) => {
   }
 });
 
+// ---------- Pickup stations ----------
+
+async function loadStations() {
+  const { data, error } = await db()
+    .from("pickup_stations")
+    .select("*")
+    .order("id");
+  if (error) {
+    showToast("Could not load pickup stations: " + error.message);
+    return;
+  }
+  $("station-rows").innerHTML = data.length
+    ? data.map((s) => `
+      <tr>
+        <td><strong>${esc(s.name)}</strong><div class="muted small">${esc(s.id)}</div></td>
+        <td>${s.areas.map((a) => `${esc(a.name)} — ${a.fee ? money(a.fee) : "Free"}`).join("<br>")}
+          ${s.home_delivery_fee !== null ? `<div class="muted small">Home delivery: ${money(s.home_delivery_fee)}</div>` : ""}</td>
+        <td>${s.ready_hours} hours</td>
+        <td>
+          <button class="btn small ${s.active ? "" : "outline"}" type="button" data-station-toggle="${esc(s.id)}" data-active="${s.active}">
+            ${s.active ? "On: serving customers" : "Off: hidden from checkout"}
+          </button>
+        </td>
+      </tr>`).join("")
+    : `<tr><td colspan="4" class="muted">No pickup stations yet.</td></tr>`;
+}
+
+$("station-rows").addEventListener("click", async (e) => {
+  const btn = e.target.closest("[data-station-toggle]");
+  if (!btn) return;
+  const makeActive = btn.dataset.active !== "true";
+  const { error } = await db()
+    .from("pickup_stations")
+    .update({ active: makeActive })
+    .eq("id", btn.dataset.stationToggle);
+  if (error) {
+    showToast("Could not change the station: " + error.message);
+    return;
+  }
+  showToast(makeActive ? "Station is serving customers again" : "Station is hidden from checkout");
+  loadStations();
+});
+
 // ---------- Orders ----------
+
+function orderDeliveryText(o) {
+  if (o.delivery === "delivery") return "Deliver to: " + esc(o.customer.address);
+  if (o.delivery === "station") {
+    return `Pickup: ${esc(o.area || "")}${o.ready_by ? "<br>Ready by " + esc(formatKenyaTime(o.ready_by)) : ""}`;
+  }
+  return "Pickup at shop";
+}
 
 async function loadOrders() {
   const { data, error } = await db()
@@ -246,11 +297,11 @@ async function loadOrders() {
         <td><strong>${esc(o.id)}</strong><div class="muted small">${new Date(o.created_at).toLocaleString()}</div></td>
         <td>${esc(o.customer.name)}
           <div class="muted small">${esc(o.customer.phone)}${o.customer.email ? " · " + esc(o.customer.email) : ""}</div>
-          <div class="small">${o.delivery === "delivery" ? "Deliver to: " + esc(o.customer.address) : "Pickup at shop"}</div>
+          <div class="small">${orderDeliveryText(o)}</div>
           ${o.customer.notes ? `<div class="muted small">Notes: ${esc(o.customer.notes)}</div>` : ""}
         </td>
         <td>${o.items.map((i) => `${esc(i.name)}${i.size ? " (" + esc(i.size) + ")" : ""} × ${i.qty}`).join("<br>")}</td>
-        <td>${money(o.total)}<div class="muted small">${o.payment === "transfer" ? "Bank transfer" : "M-Pesa"}</div></td>
+        <td>${money(o.total)}<div class="muted small">${PAYMENT_LABELS[o.payment] || esc(o.payment)}</div></td>
         <td>${statusSelect("orders", o.id, o.status)}</td>
       </tr>`).join("")
     : `<tr><td colspan="5" class="muted">No orders yet.</td></tr>`;
@@ -303,7 +354,7 @@ $("dash-view").addEventListener("change", async (e) => {
 document.querySelectorAll("[data-tab]").forEach((btn) => {
   btn.addEventListener("click", () => {
     document.querySelectorAll("[data-tab]").forEach((b) => b.classList.toggle("active", b === btn));
-    ["products", "orders", "repairs"].forEach((tab) => {
+    ["products", "orders", "stations", "repairs"].forEach((tab) => {
       $("tab-" + tab).classList.toggle("hidden", tab !== btn.dataset.tab);
     });
   });
@@ -323,9 +374,23 @@ $("login-form").addEventListener("submit", async (e) => {
     return;
   }
   $("login-password").value = "";
-  showDashboard(true);
-  loadAll();
+  if (!(await enterIfAdmin())) return;
 });
+
+// Only shop admins get the dashboard. Station staff sign in at partner.html.
+async function enterIfAdmin() {
+  const { data } = await db().auth.getSession();
+  const session = data.session;
+  if (session && session.user.app_metadata?.role !== "admin") {
+    await db().auth.signOut();
+    $("login-error").textContent = "This account is not an admin account. Station staff sign in at partner.html.";
+    showDashboard(false);
+    return false;
+  }
+  showDashboard(Boolean(session));
+  if (session) loadAll();
+  return Boolean(session);
+}
 
 $("logout-btn").addEventListener("click", async () => {
   await db().auth.signOut();
@@ -336,6 +401,7 @@ $("logout-btn").addEventListener("click", async () => {
 function loadAll() {
   loadProducts();
   loadOrders();
+  loadStations();
   loadRepairs();
 }
 
@@ -347,13 +413,7 @@ async function initAdmin() {
     showDashboard(false);
     return;
   }
-  const { data } = await db().auth.getSession();
-  if (data.session) {
-    showDashboard(true);
-    loadAll();
-  } else {
-    showDashboard(false);
-  }
+  await enterIfAdmin();
 }
 
 initAdmin();

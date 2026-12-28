@@ -43,6 +43,7 @@
       <div class="tabs">
         <button class="chip active" type="button" data-tab="products">Products</button>
         <button class="chip" type="button" data-tab="orders">Orders</button>
+        <button class="chip" type="button" data-tab="stations">Pickup stations</button>
         <button class="chip" type="button" data-tab="repairs">Repair bookings</button>
       </div>
 
@@ -141,6 +142,20 @@
               <tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th></tr>
             </thead>
             <tbody id="order-rows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Pickup stations -->
+      <section id="tab-stations" class="hidden">
+        <h2>Pickup stations</h2>
+        <p class="muted small">Switch a station off to hide it from checkout. Its areas come back when it's switched on again. Each station's staff sign in at <a href="partner.html">partner.html</a>.</p>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>Station</th><th>Areas and fees</th><th>Ready within</th><th>Serving now</th></tr>
+            </thead>
+            <tbody id="station-rows"></tbody>
           </table>
         </div>
       </section>

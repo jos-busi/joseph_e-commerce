@@ -53,19 +53,28 @@
 
           <h2 style="font-size:1.2rem;margin-top:20px">How would you like to receive your order?</h2>
           <div class="field radio-group" role="radiogroup">
-            <label><input type="radio" name="delivery" value="delivery" checked> Delivery</label>
+            <label id="home-option"><input type="radio" name="delivery" value="delivery" checked> <span id="home-option-text">Home delivery</span></label>
+            <label><input type="radio" name="delivery" value="station"> Pickup station</label>
             <label><input type="radio" name="delivery" value="pickup"> Pick up at shop</label>
           </div>
 
           <div class="field" id="address-field">
             <label for="address">Delivery address *</label>
             <textarea id="address" name="address" rows="3" autocomplete="street-address"></textarea>
+            <p class="muted small" style="margin:6px 0 0">Home delivery is only within Kalobeyei.</p>
+          </div>
+
+          <div class="field hidden" id="station-field">
+            <label for="station-area">Pickup area *</label>
+            <select id="station-area" name="area" required></select>
+            <p class="muted small" id="station-note" style="margin:6px 0 0"></p>
           </div>
 
           <h2 style="font-size:1.2rem;margin-top:20px">Payment</h2>
           <div class="field radio-group" role="radiogroup">
-            <label><input type="radio" name="payment" value="mpesa" checked> M-Pesa</label>
-            <label><input type="radio" name="payment" value="transfer"> Bank transfer</label>
+            <label><input type="radio" name="payment" value="mpesa" checked> Pay now by M-Pesa</label>
+            <label><input type="radio" name="payment" value="transfer"> Pay now by bank transfer</label>
+            <label class="hidden" id="collect-option"><input type="radio" name="payment" value="collect"> Pay by M-Pesa when collecting</label>
           </div>
 
           <div class="field">
