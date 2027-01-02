@@ -8,7 +8,7 @@ const STORE = {
   currency: "KSh ",
   phone: "0768255754",             // shown on the site; the call link uses +254
   email: "josephmaniratabara1@gmail.com",
-  address: "123 Your Street, Your City",   // TODO: replace with the shop's real address
+  address: "Kalobeyei Village 2 Market, Kenya",
   // WhatsApp number in international format, digits only (e.g. "15551234567").
   // Leave empty to hide the WhatsApp buttons.
   whatsapp: "254768255754",
