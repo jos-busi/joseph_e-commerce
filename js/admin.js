@@ -300,11 +300,40 @@ async function loadOrders() {
           ${o.customer.notes ? `<div class="muted small">Notes: ${esc(o.customer.notes)}</div>` : ""}
         </td>
         <td>${o.items.map((i) => `${esc(i.name)}${i.size ? " (" + esc(i.size) + ")" : ""} × ${i.qty}`).join("<br>")}</td>
-        <td>${money(o.total)}<div class="muted small">${PAYMENT_LABELS[o.payment] || esc(o.payment)}</div></td>
+        <td>${money(o.total)}<div class="muted small">${PAYMENT_LABELS[o.payment] || esc(o.payment)}</div>${paymentStatusHtml(o)}</td>
         <td>${statusSelect("orders", o.id, o.status)}</td>
       </tr>`).join("")
     : `<tr><td colspan="5" class="muted">No orders yet.</td></tr>`;
 }
+
+// Payment state under the total. Pay-on-collection orders get a "Mark as paid" button.
+function paymentStatusHtml(o) {
+  if (o.payment === "collect") {
+    if (o.payment_status === "paid") {
+      const when = o.paid_at ? " " + new Date(o.paid_at).toLocaleString() : "";
+      return `<div class="small" style="color:#2EAD5C;font-weight:600">Paid${esc(when)}</div>`;
+    }
+    return `<div class="small">Not paid yet</div>
+      <button type="button" class="btn" data-mark-paid="${esc(o.id)}">Mark as paid</button>`;
+  }
+  return `<div class="small">${esc(o.payment_status)}</div>`;
+}
+
+// "Mark as paid": the customer paid in person at the station.
+$("order-rows").addEventListener("click", async (e) => {
+  const btn = e.target.closest("[data-mark-paid]");
+  if (!btn) return;
+  if (!confirm("Mark this order as paid? Only do this once the customer has paid you in person.")) return;
+  btn.disabled = true;
+  const { error } = await db().rpc("admin_mark_collected_paid", { p_order: btn.dataset.markPaid });
+  if (error) {
+    showToast("Could not record payment: " + error.message);
+    btn.disabled = false;
+    return;
+  }
+  showToast("Payment recorded");
+  loadOrders();
+});
 
 // ---------- Repair bookings ----------
 
