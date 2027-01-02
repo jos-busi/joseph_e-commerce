@@ -64,21 +64,14 @@ function toggleDeliveryFields() {
   stationField.classList.toggle("hidden", !isStation);
   stationSelect.required = isStation;
 
+  // Pay on collection is only offered with a pickup station.
   collectOption.classList.toggle("hidden", !isStation);
   if (!isStation && selectedValue("payment") === "collect") {
-    form.querySelector('input[name="payment"][value="mpesa"]').checked = true;
+    form.querySelector('input[name="payment"][value="paystack"]').checked = true;
   }
 
   renderStationNote();
-  renderPayInstructions();
   renderSummary();
-}
-
-// Shows where to pay for the chosen payment method, before the order is placed.
-function renderPayInstructions() {
-  const method = selectedValue("payment");
-  document.getElementById("pay-mpesa").classList.toggle("hidden", method !== "mpesa" && method !== "collect");
-  document.getElementById("pay-bank").classList.toggle("hidden", method !== "transfer");
 }
 
 // Fills the pickup list (grouped by village or town) and sets up home delivery.
@@ -207,10 +200,6 @@ function showConfirmation(order) {
 
 form.addEventListener("change", (e) => {
   if (e.target.name === "delivery") toggleDeliveryFields();
-  if (e.target.name === "payment") {
-    renderPayInstructions();
-    renderSummary();
-  }
   if (e.target.name === "area") renderStationNote();
 });
 

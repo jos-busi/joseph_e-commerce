@@ -71,26 +71,10 @@
           </div>
 
           <h2 style="font-size:1.2rem;margin-top:20px">Payment</h2>
+          <!-- Paystack is the only payment method for now. The option is shown as text; the hidden input keeps the form working. -->
           <div class="field radio-group" role="radiogroup">
-            <label><input type="radio" name="payment" value="mpesa" checked> Pay now by M-Pesa</label>
-            <label><input type="radio" name="payment" value="transfer"> Pay now by bank transfer</label>
-            <label class="hidden" id="paystack-option"><input type="radio" name="payment" value="paystack"> Pay online (card or M-Pesa)</label>
-            <label class="hidden" id="collect-option"><input type="radio" name="payment" value="collect"> Pay by M-Pesa when collecting</label>
-          </div>
-
-          <!-- Shown at checkout so the customer knows where to pay -->
-          <div class="bank-box hidden" id="pay-mpesa" style="margin-top:10px">
-            <strong>Pay with M-Pesa</strong><br>
-            Number / paybill: <span data-store="mpesaNumber"></span><br>
-            Account name: <span data-store="mpesaName"></span><br>
-            <span class="muted small">After you place the order, use your order number as the reference.</span>
-          </div>
-          <div class="bank-box hidden" id="pay-bank" style="margin-top:10px">
-            <strong>Bank transfer</strong><br>
-            Bank: <span data-store="bankName"></span><br>
-            Account number: <span data-store="bankAccount"></span><br>
-            Account name: <span data-store="bankAccountName"></span><br>
-            <span class="muted small">After you place the order, use your order number as the reference.</span>
+            <label id="paystack-option"><input type="radio" name="payment" value="paystack" checked> Pay online with Paystack (card or M-Pesa)</label>
+            <label class="hidden" id="collect-option"><input type="radio" name="payment" value="collect"> Pay by M-Pesa when collecting (paid in person at the station)</label>
           </div>
 
           <div class="field">

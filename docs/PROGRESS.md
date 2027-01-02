@@ -28,13 +28,10 @@ It is meant for the shop owner and for anyone who picks the project up later.
   - **Home delivery.** Kalobeyei only, KSh 20. It stays available even when all Kalobeyei stations are switched off.
   - **Pick up at shop.**
 - Ready time: 5 hours for Kalobeyei, 12 hours for Kakuma. Working hours are 08:00 to 16:00 Kenya time. An order outside those hours is ready at 08:00 the next working day.
-- Payment choices:
-  - **Pay online (Paystack).** The default when the Paystack key is set. Card or M-Pesa in the Paystack window.
-  - **Pay now by M-Pesa.** Manual: the customer pays to the paybill or number shown.
-  - **Pay now by bank transfer.** Shows bank details.
-  - **Pay by M-Pesa when collecting.** Only with a pickup station.
-  - Cash is not offered.
-- Payment details are shown on the checkout page before the order is placed, and again on the confirmation page.
+- Payment options on the page:
+  - **Pay online with Paystack (card or M-Pesa).** The default. Completes the order automatically.
+  - **Pay by M-Pesa when collecting.** Only with a pickup station. Paid in person; the admin records it manually. Admins cannot yet record a payment in the admin page (see section 5).
+  - The manual M-Pesa and bank transfer options were removed from the page because they do not complete orders automatically. Their confirmation-page code is still there but cannot be reached. Cash is not offered.
 - After placing an order, the customer sees an animated green checkmark with "Success".
 
 ### Admin page (`admin.html`)
@@ -120,6 +117,10 @@ Never put secret keys in website files or in git. Secret keys go only in Supabas
   2. Switch the Paystack secret key in Supabase Secrets to the live key.
   3. Switch the public key in `js/config.js` to the live key.
   4. Run one live payment with a small amount and confirm the order is paid and the pickup SMS is queued.
+
+### Recording pay-on-collection payments
+- The admin page can change an order's status, but it cannot mark the payment as received. Collected orders stay "unpaid" until this is added.
+- Planned: a "Mark as paid" button in admin for orders with payment "collect", which sets the payment status to paid and the time paid.
 
 ### Shop data
 - Fill in the `STORE` placeholders in `js/products.js` (section 4).
