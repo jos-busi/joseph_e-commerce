@@ -8,6 +8,24 @@ const searchEl = document.getElementById("search");
 const sortEl = document.getElementById("sort");
 const countEl = document.getElementById("result-count");
 
+// Placeholder cards shown while the products load from the database.
+function renderSkeleton(count = 8) {
+  const card = `
+    <div class="card skeleton-card" aria-hidden="true">
+      <div class="card-img skeleton-block"></div>
+      <div class="card-body">
+        <div class="skeleton-line short"></div>
+        <div class="skeleton-line"></div>
+        <div class="skeleton-line"></div>
+        <div class="skeleton-line short"></div>
+        <div class="skeleton-btn"></div>
+      </div>
+    </div>`;
+  gridEl.setAttribute("aria-busy", "true");
+  gridEl.innerHTML = card.repeat(count);
+  countEl.textContent = "Loading products…";
+}
+
 function renderChips() {
   const all = [{ id: "all", name: "All", icon: "🛍️" }, ...CATEGORIES];
   chipsEl.innerHTML = all
@@ -40,7 +58,7 @@ function visibleProducts() {
 // Photo if one has been uploaded, otherwise the category icon.
 function productMedia(p) {
   if (p.images && p.images.length) {
-    return `<img src="${esc(p.images[0])}" alt="${esc(p.name)}" loading="lazy">`;
+    return `<img src="${esc(p.images[0])}" alt="${esc(p.name)}" loading="lazy" decoding="async">`;
   }
   return `<span aria-hidden="true">${p.icon}</span>`;
 }
@@ -79,6 +97,7 @@ function productCard(p) {
 
 function renderProducts() {
   const list = visibleProducts();
+  gridEl.removeAttribute("aria-busy");
   gridEl.innerHTML = list.length
     ? list.map(productCard).join("")
     : `<p class="empty">No products match your search. Try a different keyword or category.</p>`;
@@ -110,6 +129,9 @@ gridEl.addEventListener("click", (e) => {
 searchEl.addEventListener("input", renderProducts);
 sortEl.addEventListener("change", renderProducts);
 
+// Show the categories and placeholder cards at once; the real products replace the placeholders.
+renderChips();
+renderSkeleton();
 loadCatalog().then(() => {
   renderChips();
   renderProducts();

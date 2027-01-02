@@ -108,7 +108,27 @@ function renderPhotos() {
     </figure>`).join("");
 }
 
-async function uploadPhoto(file) {
+// Shrinks a photo before upload: at most 1000px on the long side, as WebP. Keeps the shop fast on phones.
+// Falls back to the original file if the browser can't do it.
+async function shrinkPhoto(file) {
+  try {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, 1000 / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close();
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/webp", 0.82));
+    if (!blob || blob.type !== "image/webp") return file;
+    return new File([blob], file.name.replace(/\.[^.]+$/, "") + ".webp", { type: "image/webp" });
+  } catch {
+    return file;
+  }
+}
+
+async function uploadPhoto(original) {
+  const file = await shrinkPhoto(original);
   const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "-");
   const path = `products/${Date.now()}-${Math.random().toString(36).slice(2, 8)}-${safeName}`;
   const { error } = await db().storage.from(PRODUCT_BUCKET).upload(path, file, {

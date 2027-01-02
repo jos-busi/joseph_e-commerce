@@ -1,4 +1,4 @@
-# MM Happy Shop: progress and handover
+# GMP SHOP: progress and handover
 
 Last updated: 2 January 2027.
 
@@ -7,7 +7,7 @@ It is meant for the shop owner and for anyone who picks the project up later.
 
 ## 1. Overview
 
-- **Shop:** MM Happy Shop (GMP SHOP), Kenya, prices in KSh.
+- **Shop:** GMP SHOP (Grace Mercy and Peace Shop), Kenya, prices in KSh.
 - **Website:** static HTML, CSS and JavaScript, no build step. Hosted on Vercel at gmpshop.vercel.app, deployed from the `main` branch of the owner's GitHub repository.
 - **Backend:** Supabase project `mm-happy-shop` (id `pneobqhebdmwiarfdtsw`). Postgres with row-level security, plpgsql functions, Edge Functions, and pg_cron.
 - **Outside services:**

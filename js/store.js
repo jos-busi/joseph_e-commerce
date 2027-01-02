@@ -115,6 +115,12 @@ function showToast(message) {
   toastTimer = setTimeout(() => toast.classList.remove("show"), 2200);
 }
 
+// Kenyan phone number in international form for tel: links, e.g. 0768255754 -> +254768255754.
+function telNumber(phone) {
+  const digits = String(phone).replace(/\D/g, "");
+  return digits.startsWith("0") ? "+254" + digits.slice(1) : "+" + digits;
+}
+
 function whatsappLink(message) {
   if (!STORE.whatsapp) return null;
   return `https://wa.me/${STORE.whatsapp}?text=${encodeURIComponent(message)}`;
@@ -129,8 +135,19 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   document.querySelectorAll("[data-store-href]").forEach((el) => {
     const key = el.dataset.storeHref;
-    if (key === "phone") el.href = "tel:" + STORE.phone.replace(/\s/g, "");
+    if (key === "phone") el.href = "tel:" + telNumber(STORE.phone);
     if (key === "email") el.href = "mailto:" + STORE.email;
+    if (key === "whatsapp") {
+      const link = whatsappLink("Hello GMP SHOP, I'd like to ask about a product.");
+      if (link) el.href = link;
+      else el.classList.add("hidden");
+    }
+  });
+  // Social icons show only for the links that are filled in.
+  document.querySelectorAll("[data-social]").forEach((el) => {
+    const url = (STORE.social || {})[el.dataset.social];
+    if (url) el.href = url;
+    else el.classList.add("hidden");
   });
   updateCartBadge();
 });

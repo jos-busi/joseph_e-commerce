@@ -1,0 +1,7 @@
+User-agent: *
+Disallow: /admin.html
+Disallow: /partner.html
+Disallow: /cart.html
+Disallow: /checkout.html
+
+Sitemap: https://gmpshop.vercel.app/sitemap.xml

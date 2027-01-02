@@ -3,15 +3,22 @@
 // =====================================================================
 
 const STORE = {
-  name: "MM Happy Shop",            // short name used in the header and footer
-  fullName: "Magret Mercy Happy Shop", // full registered name (for reference)
+  name: "GMP SHOP",                // short name used in the header and footer
+  fullName: "Grace Mercy and Peace Shop", // full name (for reference)
   currency: "KSh ",
-  phone: "+000 000 0000",
-  email: "hello@example.com",
-  address: "123 Your Street, Your City",
+  phone: "0768255754",             // shown on the site; the call link uses +254
+  email: "josephmaniratabara1@gmail.com",
+  address: "123 Your Street, Your City",   // TODO: replace with the shop's real address
   // WhatsApp number in international format, digits only (e.g. "15551234567").
   // Leave empty to hide the WhatsApp buttons.
-  whatsapp: "",
+  whatsapp: "254768255754",
+  // Social media page links. Leave a link empty to hide its icon.
+  social: {
+    facebook: "",
+    tiktok: "",
+    instagram: "",
+    youtube: "",
+  },
   deliveryFee: 5,          // charged for delivery orders; pickup is free
   // Payment details shown after an order is placed. Fill these in.
   mpesaNumber: "",         // M-Pesa number or paybill/till, e.g. "123456"

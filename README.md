@@ -1,4 +1,4 @@
-# MM Happy Shop (Magret Mercy Happy Shop)
+# GMP SHOP (Grace Mercy and Peace Shop)
 
 A simple e-commerce website for a small sports shop. It sells sportswear, T-shirts, shirts, trousers, shoes, and footballs, and takes bookings for football and shoe repairs.
 
